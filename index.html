@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Velocity to Flow Metrics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="deck-stage.js"></script>
+<style>
+  :root {
+    --bg-dark:    #3a0a68;
+    --bg-mid:     #4e1280;
+    --bg-light:   #f8f8f8;
+    --bg-card:    #ffffff;
+    --text-dark:  #f5f0ff;
+    --text-muted: #c9aded;
+    --text-body:  #1a1a1a;
+    --amber:      #e91e8c;
+    --amber-dim:  #b5156c;
+    --teal:       #7cb342;
+    --red:        oklch(62% 0.16 20);
+
+    --title:  64px;
+    --sub:    44px;
+    --body:   34px;
+    --small:  28px;
+    --label:  24px;
+
+    --px: 120px;
+    --pt: 100px;
+    --pb: 80px;
+    --gap: 28px;
+    --tgap: 52px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #000;
+  }
+
+  deck-stage {
+    --deck-bg: #000;
+  }
+
+  /* ── shared slide base ── */
+  section {
+    width: 1920px;
+    height: 1080px;
+    display: flex;
+    flex-direction: column;
+    padding: var(--pt) var(--px) var(--pb);
+    text-wrap: pretty;
+  }
+
+  section.dark { background: var(--bg-dark); color: var(--text-dark); }
+  section.mid  { background: var(--bg-mid);  color: var(--text-dark); }
+  section.light { background: var(--bg-light); color: var(--text-body); }
+
+  .eyebrow {
+    font-size: var(--label);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 24px;
+  }
+
+  .eyebrow.teal { color: var(--teal); }
+
+  h1 {
+    font-size: var(--title);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-size: var(--sub);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-bottom: var(--tgap);
+  }
+
+  p.body {
+    font-size: var(--body);
+    font-weight: 300;
+    line-height: 1.55;
+    color: var(--text-muted);
+    max-width: 860px;
+  }
+  section.light p.body { color: #5a5e72; }
+
+  .rule {
+    width: 56px;
+    height: 3px;
+    background: var(--amber);
+    border-radius: 2px;
+    margin-bottom: 36px;
+  }
+  .rule.teal { background: var(--teal); }
+
+  /* ── slide 1: title ── */
+  .title-slide {
+    justify-content: flex-end;
+  }
+  .title-slide .big-label {
+    font-size: 200px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--ghost-stroke, #2e3248);
+    position: absolute;
+    top: 40px;
+    left: 80px;
+    user-select: none;
+    pointer-events: none;
+  }
+  .title-slide h1 {
+    font-size: 80px;
+    max-width: 900px;
+    margin-bottom: 32px;
+  }
+  .title-slide .subtitle {
+    font-size: var(--body);
+    font-weight: 300;
+    color: var(--text-muted);
+    max-width: 700px;
+  }
+  .title-slide .amber-bar {
+    width: 64px;
+    height: 4px;
+    background: var(--amber);
+    border-radius: 2px;
+    margin-bottom: 36px;
+  }
+
+  /* ── slide 2: what velocity measures ── */
+  .velocity-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    flex: 1;
+    align-items: start;
+    margin-top: var(--tgap);
+  }
+  .vel-def {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .vel-def .def-line {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    font-size: var(--body);
+    font-weight: 300;
+    color: var(--text-muted);
+    padding-bottom: var(--gap);
+    border-bottom: 1px solid #2a2d3e;
+  }
+  .vel-def .def-line strong {
+    font-weight: 500;
+    color: var(--text-dark);
+    min-width: 220px;
+  }
+  .sprint-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 48px;
+    background: #181b28;
+    border-radius: 12px;
+    border: 1px solid #2a2d3e;
+  }
+  .sprint-chart .chart-label {
+    font-size: var(--label);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .sprint-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .sprint-row .sprint-name {
+    font-size: var(--small);
+    font-weight: 400;
+    color: var(--text-muted);
+    width: 80px;
+    font-family: 'DM Mono', monospace;
+  }
+  .sprint-row .bar-track {
+    flex: 1;
+    height: 28px;
+    background: #23273a;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .sprint-row .bar-fill {
+    height: 100%;
+    background: var(--amber-dim);
+    border-radius: 4px;
+    transition: width 0.3s;
+  }
+  .sprint-row .bar-val {
+    font-family: 'DM Mono', monospace;
+    font-size: var(--small);
+    color: var(--amber);
+    width: 60px;
+    text-align: right;
+  }
+
+  /* ── slide 3: where velocity breaks down ── */
+  .breakdown-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    flex: 1;
+    margin-top: var(--tgap);
+  }
+  .breakdown-card {
+    background: #181b28;
+    border-radius: 12px;
+    border: 1px solid #252838;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .breakdown-card .card-num {
+    font-family: 'DM Mono', monospace;
+    font-size: var(--small);
+    color: var(--amber);
+    font-weight: 500;
+  }
+  .breakdown-card h3 {
+    font-size: var(--body);
+    font-weight: 500;
+    color: var(--text-dark);
+    line-height: 1.25;
+  }
+  .breakdown-card p {
+    font-size: var(--small);
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ── slide 4: three metrics overview ── */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 48px;
+    flex: 1;
+    margin-top: var(--tgap);
+    align-items: stretch;
+  }
+  .metric-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 60px 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    border: 1px solid #e8e6e0;
+  }
+  .metric-card .mc-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 80px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--amber);
+  }
+  .metric-card h3 {
+    font-size: var(--sub);
+    font-weight: 600;
+    color: var(--text-body);
+    letter-spacing: -0.01em;
+  }
+  .metric-card p {
+    font-size: var(--small);
+    font-weight: 300;
+    color: #5a5e72;
+    line-height: 1.65;
+    flex: 1;
+  }
+  .metric-card .mc-tag {
+    display: inline-block;
+    font-size: var(--label);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--amber);
+    background: oklch(68% 0.08 48 / 0.12);
+    padding: 8px 16px;
+    border-radius: 6px;
+    align-self: flex-start;
+  }
+
+  /* ── slide 5: cycle time ── */
+  .cycle-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    flex: 1;
+    align-items: center;
+    margin-top: var(--tgap);
+  }
+  .cycle-left { display: flex; flex-direction: column; gap: var(--gap); }
+  .cycle-left p {
+    font-size: var(--body);
+    font-weight: 300;
+    color: #5a5e72;
+    line-height: 1.6;
+  }
+  .cycle-stat {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cycle-stat .stat-num {
+    font-size: 100px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--amber);
+  }
+  .cycle-stat .stat-label {
+    font-size: var(--small);
+    font-weight: 400;
+    color: #5a5e72;
+  }
+  /* timeline diagram */
+  .timeline-diagram {
+    background: var(--bg-card);
+    border: 1px solid #e8e6e0;
+    border-radius: 16px;
+    padding: 60px 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .tl-label {
+    font-size: var(--label);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #9a9eb8;
+    margin-bottom: 8px;
+  }
+  .tl-track {
+    position: relative;
+    height: 56px;
+    background: #f0eff5;
+    border-radius: 8px;
+    overflow: visible;
+  }
+  .tl-segment {
+    position: absolute;
+    top: 0; bottom: 0;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    font-size: var(--label);
+    font-weight: 500;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .tl-arrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--small);
+    color: var(--amber);
+    font-weight: 500;
+    padding-left: 4px;
+  }
+  .tl-arrow-line {
+    flex: 1;
+    height: 2px;
+    background: var(--amber);
+    position: relative;
+  }
+  .tl-arrow-line::after {
+    content: '';
+    position: absolute;
+    right: 0; top: -4px;
+    width: 0; height: 0;
+    border-left: 10px solid var(--amber);
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+  }
+  .tl-phases {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--label);
+    color: #9a9eb8;
+    padding: 0 4px;
+  }
+
+  /* ── slide 6: throughput ── */
+  .throughput-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    flex: 1;
+    align-items: center;
+    margin-top: var(--tgap);
+  }
+  .tp-chart {
+    background: var(--bg-card);
+    border: 1px solid #e8e6e0;
+    border-radius: 16px;
+    padding: 56px 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .tp-week-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .tp-week-label {
+    font-family: 'DM Mono', monospace;
+    font-size: var(--label);
+    color: #9a9eb8;
+    width: 72px;
+  }
+  .tp-week-bar-track {
+    flex: 1;
+    height: 36px;
+    background: #f0eff5;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .tp-week-bar-fill {
+    height: 100%;
+    background: var(--teal);
+    border-radius: 6px;
+    opacity: 0.8;
+  }
+  .tp-week-count {
+    font-family: 'DM Mono', monospace;
+    font-size: var(--small);
+    color: var(--teal);
+    width: 52px;
+    text-align: right;
+  }
+  .tp-right {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .tp-right p {
+    font-size: var(--body);
+    font-weight: 300;
+    color: #5a5e72;
+    line-height: 1.6;
+  }
+  .tp-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .tp-stat .stat-num {
+    font-size: 100px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--teal);
+  }
+  .tp-stat .stat-label {
+    font-size: var(--small);
+    font-weight: 400;
+    color: #5a5e72;
+  }
+
+  /* ── slide 7: aging WIP ── */
+  .wip-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    flex: 1;
+    align-items: start;
+    margin-top: var(--tgap);
+  }
+  .wip-left {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .wip-left p {
+    font-size: var(--body);
+    font-weight: 300;
+    color: #5a5e72;
+    line-height: 1.6;
+  }
+  .wip-table {
+    background: var(--bg-card);
+    border: 1px solid #e8e6e0;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .wip-row {
+    display: grid;
+    grid-template-columns: 3fr 1fr 1.2fr;
+    padding: 28px 40px;
+    border-bottom: 1px solid #f0eff5;
+    align-items: center;
+    gap: 20px;
+  }
+  .wip-row.header {
+    background: #f7f6f2;
+    border-bottom: 1px solid #e8e6e0;
+  }
+  .wip-row.header span {
+    font-size: var(--label);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9a9eb8;
+  }
+  .wip-row:last-child { border-bottom: none; }
+  .wip-title {
+    font-size: var(--small);
+    font-weight: 400;
+    color: var(--text-body);
+  }
+  .wip-col {
+    font-family: 'DM Mono', monospace;
+    font-size: var(--small);
+    color: #9a9eb8;
+    text-align: center;
+  }
+  .wip-age {
+    font-family: 'DM Mono', monospace;
+    font-size: var(--small);
+    font-weight: 500;
+    text-align: center;
+    padding: 6px 16px;
+    border-radius: 6px;
+    align-self: center;
+    justify-self: start;
+  }
+  .wip-age.ok   { background: oklch(68% 0.1 160 / 0.12); color: oklch(52% 0.13 160); }
+  .wip-age.warn { background: oklch(68% 0.13 60 / 0.15); color: oklch(52% 0.15 48); }
+  .wip-age.crit { background: oklch(62% 0.13 20 / 0.15); color: var(--red); }
+
+  /* ── slide 8: comparison table ── */
+  .compare-layout {
+    flex: 1;
+    margin-top: var(--tgap);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .compare-table {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #e8e6e0;
+    flex: 1;
+  }
+  .ct-header {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1.5fr;
+    background: #2a2d3a;
+    padding: 32px 52px;
+    gap: 20px;
+  }
+  .ct-header span {
+    font-size: var(--small);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8b8fa8;
+  }
+  .ct-header span.amber { color: var(--amber); }
+  .ct-header span.teal  { color: var(--teal); }
+  .ct-row {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1.5fr;
+    padding: 32px 52px;
+    gap: 20px;
+    border-bottom: 1px solid #f0eff5;
+    background: var(--bg-card);
+    align-items: center;
+  }
+  .ct-row:last-child { border-bottom: none; }
+  .ct-row .ct-q {
+    font-size: var(--small);
+    font-weight: 500;
+    color: var(--text-body);
+  }
+  .ct-row .ct-v {
+    font-size: var(--small);
+    font-weight: 300;
+    color: #5a5e72;
+  }
+  .ct-row .ct-f {
+    font-size: var(--small);
+    font-weight: 400;
+    color: var(--teal);
+  }
+
+  /* ── closing slide ── */
+  .closing-slide {
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .closing-slide .big-word {
+    font-size: 180px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--ghost-stroke, #2a2d3e);
+    user-select: none;
+    margin-bottom: -40px;
+  }
+  .closing-slide h1 {
+    font-size: 72px;
+    max-width: 900px;
+    margin-bottom: 36px;
+    position: relative;
+    z-index: 1;
+  }
+  .closing-slide .tagline {
+    font-size: var(--body);
+    font-weight: 300;
+    color: var(--text-muted);
+    max-width: 640px;
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+  }
+  .closing-three {
+    position: absolute;
+    right: 120px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .ct-pill {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    background: #181b28;
+    border: 1px solid #2a2d3e;
+    border-radius: 12px;
+    padding: 24px 44px;
+    width: 480px;
+  }
+  .ct-pill .pill-icon {
+    font-family: 'DM Mono', monospace;
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--amber);
+    width: 64px;
+    flex-shrink: 0;
+  }
+  .ct-pill .pill-text {
+    font-size: var(--small);
+    font-weight: 400;
+    color: var(--text-dark);
+    line-height: 1.3;
+  }
+  .ct-pill .pill-sub {
+    font-size: var(--label);
+    font-weight: 300;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<deck-stage width="1920" height="1080">
+
+  <!-- ── 1. Title ── -->
+  <section class="dark title-slide" data-label="01 Title">
+    <div class="big-label">FLOW</div>
+    <div class="amber-bar"></div>
+    <h1>From Velocity<br>to Flow Metrics</h1>
+    <p class="subtitle">A practical introduction to cycle time, throughput,<br>and aging WIP — and why they tell a better story.</p>
+  </section>
+
+  <!-- ── 2. What velocity measures ── -->
+  <section class="dark" data-label="02 What Velocity Measures">
+    <div class="eyebrow">Context</div>
+    <h2>What Velocity Actually Measures</h2>
+    <div class="velocity-cols">
+      <div class="vel-def">
+        <div class="def-line">
+          <strong>Unit</strong>
+          Story points — team-defined effort estimates
+        </div>
+        <div class="def-line">
+          <strong>Cadence</strong>
+          Sum of completed points per sprint
+        </div>
+        <div class="def-line">
+          <strong>Use</strong>
+          Forecast how much fits in next sprint
+        </div>
+        <div class="def-line">
+          <strong>Assumption</strong>
+          Team capacity and commitments stay stable; estimates remain consistent
+        </div>
+      </div>
+      <div class="sprint-chart">
+        <div class="chart-label">Velocity — last 6 sprints</div>
+        <div class="sprint-row">
+          <span class="sprint-name">S–21</span>
+          <div class="bar-track"><div class="bar-fill" style="width:72%"></div></div>
+          <span class="bar-val">36</span>
+        </div>
+        <div class="sprint-row">
+          <span class="sprint-name">S–22</span>
+          <div class="bar-track"><div class="bar-fill" style="width:64%"></div></div>
+          <span class="bar-val">32</span>
+        </div>
+        <div class="sprint-row">
+          <span class="sprint-name">S–23</span>
+          <div class="bar-track"><div class="bar-fill" style="width:86%"></div></div>
+          <span class="bar-val">43</span>
+        </div>
+        <div class="sprint-row">
+          <span class="sprint-name">S–24</span>
+          <div class="bar-track"><div class="bar-fill" style="width:50%"></div></div>
+          <span class="bar-val">25</span>
+        </div>
+        <div class="sprint-row">
+          <span class="sprint-name">S–25</span>
+          <div class="bar-track"><div class="bar-fill" style="width:78%"></div></div>
+          <span class="bar-val">39</span>
+        </div>
+        <div class="sprint-row">
+          <span class="sprint-name">S–26</span>
+          <div class="bar-track"><div class="bar-fill" style="width:68%"></div></div>
+          <span class="bar-val">34</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 3. Where velocity breaks down ── -->
+  <section class="dark" data-label="03 Where Velocity Falls Short">
+    <div class="eyebrow">The problem</div>
+    <h2>Where Velocity Falls Short</h2>
+    <div class="breakdown-grid">
+      <div class="breakdown-card">
+        <div class="card-num">01</div>
+        <h3>Points are not comparable across teams</h3>
+        <p>Each team sizes work differently. A "40-point sprint" means something different to every team that uses the number — making cross-team forecasting unreliable.</p>
+      </div>
+      <div class="breakdown-card">
+        <div class="card-num">02</div>
+        <h3>It hides how long individual items take</h3>
+        <p>Two sprints can share the same velocity while one has ten small items flowing smoothly and the other has one large item stuck for weeks.</p>
+      </div>
+      <div class="breakdown-card">
+        <div class="card-num">03</div>
+        <h3>No concept of flow or blockage</h3>
+        <p>Velocity says nothing about whether work is moving, waiting, or blocked — only whether it crossed the finish line before the sprint closed.</p>
+      </div>
+      <div class="breakdown-card">
+        <div class="card-num">04</div>
+        <h3>Estimates drift — and the number follows</h3>
+        <p>Teams naturally inflate estimates over time (grade inflation) or re-estimate for comfort. Velocity rises even when delivery pace hasn't changed.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 4. Three flow metrics ── -->
+  <section class="light" data-label="04 Three Flow Metrics">
+    <div class="eyebrow">The replacement</div>
+    <h2>Three Flow Metrics</h2>
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="mc-num">01</div>
+        <h3>Cycle Time</h3>
+        <p>How long does one item take from the moment work starts to the moment it ships? Answers the question: how predictable are we?</p>
+        <div class="mc-tag">Speed</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-num">02</div>
+        <h3>Throughput</h3>
+        <p>How many items does the team complete per week? Answers the question: how much are we actually delivering?</p>
+        <div class="mc-tag">Volume</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-num">03</div>
+        <h3>Aging WIP</h3>
+        <p>How long has each in-progress item been sitting in its current state? Answers the question: where is work getting stuck right now?</p>
+        <div class="mc-tag">Health</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 5. Cycle Time ── -->
+  <section class="light" data-label="05 Cycle Time">
+    <div class="eyebrow">Metric 01</div>
+    <h2>Cycle Time</h2>
+    <div class="cycle-layout">
+      <div class="cycle-left">
+        <p>Cycle time is the elapsed calendar time from when work <strong>starts</strong> (a card enters In Progress) to when it is <strong>done</strong> (shipped or accepted). No points, no estimation — just a clock.</p>
+        <p>Track it per item over time and you build a percentile distribution. "85% of our stories complete in under 6 days" is a defensible, probabilistic delivery commitment.</p>
+        <div class="cycle-stat">
+          <div class="stat-num">85<span style="font-size:52px;color:#9a9eb8">th %ile</span></div>
+          <div class="stat-label">≈ 6 days → use this as your SLA</div>
+        </div>
+      </div>
+      <div class="timeline-diagram">
+        <div class="tl-label">Single item lifecycle</div>
+        <div class="tl-track">
+          <div class="tl-segment" style="left:0;width:12%;background:#e8e6e0;color:#9a9eb8;font-size:24px;">Backlog</div>
+          <div class="tl-segment" style="left:13%;width:62%;background:oklch(68% 0.12 48 / 0.85);">In Progress</div>
+          <div class="tl-segment" style="left:76%;width:10%;background:oklch(68% 0.1 160 / 0.8);">Done</div>
+        </div>
+        <div style="margin-top:4px;padding:0 13%;">
+          <div class="tl-arrow">
+            <span style="font-size:24px;color:#9a9eb8;white-space:nowrap;">Cycle time</span>
+            <div class="tl-arrow-line"></div>
+          </div>
+        </div>
+        <div class="tl-phases">
+          <span>Mon</span>
+          <span>Tue</span>
+          <span>Wed</span>
+          <span>Thu</span>
+          <span>Fri</span>
+          <span>Mon</span>
+          <span>Tue</span>
+          <span>Wed</span>
+        </div>
+        <div style="height:1px;background:#e8e6e0;margin:8px 0;"></div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px;">
+          <div style="display:flex;align-items:center;gap:16px;font-size:24px;color:#5a5e72;font-weight:300;">
+            <div style="width:16px;height:16px;border-radius:3px;background:oklch(68% 0.12 48 / 0.85);flex-shrink:0;"></div>
+            Work in progress — timer running
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;font-size:24px;color:#5a5e72;font-weight:300;">
+            <div style="width:16px;height:16px;border-radius:3px;background:oklch(68% 0.1 160 / 0.8);flex-shrink:0;"></div>
+            Completed — timer stops
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 6. Throughput ── -->
+  <section class="light" data-label="06 Throughput">
+    <div class="eyebrow">Metric 02</div>
+    <h2>Throughput</h2>
+    <div class="throughput-layout">
+      <div class="tp-chart">
+        <div class="tl-label">Items completed per week</div>
+        <div class="tp-week-row">
+          <span class="tp-week-label">Wk 1</span>
+          <div class="tp-week-bar-track"><div class="tp-week-bar-fill" style="width:55%"></div></div>
+          <span class="tp-week-count">6</span>
+        </div>
+        <div class="tp-week-row">
+          <span class="tp-week-label">Wk 2</span>
+          <div class="tp-week-bar-track"><div class="tp-week-bar-fill" style="width:72%"></div></div>
+          <span class="tp-week-count">8</span>
+        </div>
+        <div class="tp-week-row">
+          <span class="tp-week-label">Wk 3</span>
+          <div class="tp-week-bar-track"><div class="tp-week-bar-fill" style="width:45%"></div></div>
+          <span class="tp-week-count">5</span>
+        </div>
+        <div class="tp-week-row">
+          <span class="tp-week-label">Wk 4</span>
+          <div class="tp-week-bar-track"><div class="tp-week-bar-fill" style="width:82%"></div></div>
+          <span class="tp-week-count">9</span>
+        </div>
+        <div class="tp-week-row">
+          <span class="tp-week-label">Wk 5</span>
+          <div class="tp-week-bar-track"><div class="tp-week-bar-fill" style="width:64%"></div></div>
+          <span class="tp-week-count">7</span>
+        </div>
+        <div class="tp-week-row">
+          <span class="tp-week-label">Wk 6</span>
+          <div class="tp-week-bar-track"><div class="tp-week-bar-fill" style="width:73%"></div></div>
+          <span class="tp-week-count">8</span>
+        </div>
+        <div style="height:1px;background:#e8e6e0;margin-top:16px;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+          <span style="font-size:24px;color:#9a9eb8;font-weight:300;">6-week average</span>
+          <span style="font-family:'DM Mono',monospace;font-size:32px;color:var(--teal);font-weight:500;">7.2 items/wk</span>
+        </div>
+      </div>
+      <div class="tp-right">
+        <p>Throughput counts completed items per time period — no points, no sizing. One story, one bug, one spike each counts as <strong>one</strong>.</p>
+        <p>Use it to forecast: "At 7 items per week, a 35-item backlog takes about 5 weeks." Pair with Monte Carlo simulation for confidence intervals.</p>
+        <p style="color:#9a9eb8;font-size:var(--small);">Tip: keep items roughly similar in size (split large work) to make throughput more meaningful.</p>
+        <div class="tp-stat">
+          <div class="stat-num" style="color:var(--teal);">7.2</div>
+          <div class="stat-label">items completed per week (6-wk avg)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 7. Aging WIP ── -->
+  <section class="light" data-label="07 Aging WIP">
+    <div class="eyebrow">Metric 03</div>
+    <h2>Aging WIP</h2>
+    <div class="wip-layout">
+      <div class="wip-left">
+        <p>Aging WIP tracks how many days each in-progress item has been active. Items older than your 85th-percentile cycle time are <em>at risk</em> — the older they get, the less likely they are to complete soon.</p>
+        <p>It's a real-time signal: you don't wait for a sprint review to see a problem — you see the card aging <em>today</em>.</p>
+        <div style="display:flex;flex-direction:column;gap:16px;margin-top:8px;">
+          <div style="display:flex;align-items:center;gap:16px;font-size:var(--small);color:#5a5e72;">
+            <div style="width:12px;height:12px;border-radius:50%;background:oklch(52% 0.13 160);flex-shrink:0;"></div>
+            Under 3 days — on track
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;font-size:var(--small);color:#5a5e72;">
+            <div style="width:12px;height:12px;border-radius:50%;background:oklch(52% 0.15 48);flex-shrink:0;"></div>
+            3–6 days — approaching SLA
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;font-size:var(--small);color:#5a5e72;">
+            <div style="width:12px;height:12px;border-radius:50%;background:var(--red);flex-shrink:0;"></div>
+            Over 6 days — exceeds 85th %ile, needs attention
+          </div>
+        </div>
+      </div>
+      <div class="wip-table">
+        <div class="wip-row header">
+          <span>Item</span>
+          <span style="text-align:center">Stage</span>
+          <span style="text-align:center">Age</span>
+        </div>
+        <div class="wip-row">
+          <span class="wip-title">Redesign checkout flow</span>
+          <span class="wip-col">In Review</span>
+          <span class="wip-age ok">2 d</span>
+        </div>
+        <div class="wip-row">
+          <span class="wip-title">Fix session timeout bug</span>
+          <span class="wip-col">In Progress</span>
+          <span class="wip-age warn">5 d</span>
+        </div>
+        <div class="wip-row">
+          <span class="wip-title">API rate-limit integration</span>
+          <span class="wip-col">Blocked</span>
+          <span class="wip-age crit">11 d</span>
+        </div>
+        <div class="wip-row">
+          <span class="wip-title">Analytics dashboard v2</span>
+          <span class="wip-col">In Progress</span>
+          <span class="wip-age warn">4 d</span>
+        </div>
+        <div class="wip-row">
+          <span class="wip-title">Onboarding email sequence</span>
+          <span class="wip-col">In Review</span>
+          <span class="wip-age ok">1 d</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 8. Comparison table ── -->
+  <section class="light" data-label="08 Same Visibility, Better Signal">
+    <div class="eyebrow">Summary</div>
+    <h2>Same Visibility, Better Signal</h2>
+    <div class="compare-layout">
+      <div class="compare-table">
+        <div class="ct-header">
+          <span>Question</span>
+          <span class="amber">Velocity (was)</span>
+          <span class="teal">Flow metrics (now)</span>
+        </div>
+        <div class="ct-row">
+          <span class="ct-q">How long does work take?</span>
+          <span class="ct-v">Indirect — points per sprint</span>
+          <span class="ct-f">Cycle time (days per item)</span>
+        </div>
+        <div class="ct-row">
+          <span class="ct-q">How much are we delivering?</span>
+          <span class="ct-v">Story points (team-relative)</span>
+          <span class="ct-f">Throughput (items per week)</span>
+        </div>
+        <div class="ct-row">
+          <span class="ct-q">Where are bottlenecks forming?</span>
+          <span class="ct-v">One-off flags &amp; standups — incidents, not patterns</span>
+          <span class="ct-f">Aging WIP — shows systemic slowdowns across all items</span>
+        </div>
+        <div class="ct-row">
+          <span class="ct-q">Can we forecast a release date?</span>
+          <span class="ct-v">Velocity ÷ estimated backlog points</span>
+          <span class="ct-f">Throughput × item count (Monte Carlo)</span>
+        </div>
+        <div class="ct-row">
+          <span class="ct-q">Is this comparable across teams?</span>
+          <span class="ct-v">No — points are local to each team</span>
+          <span class="ct-f">Cycle time yes; throughput only if teams slice work at similar granularity</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 9. Closing ── -->
+  <section class="dark closing-slide" data-label="09 Closing">
+    <div class="big-word">FLOW</div>
+    <div class="amber-bar" style="width:64px;height:4px;background:var(--amber);border-radius:2px;margin-bottom:36px;position:relative;z-index:1;"></div>
+    <h1>Three numbers.<br>Full visibility.</h1>
+    <p class="tagline">Cycle time, throughput, and aging WIP replace what velocity tried to tell you — with signals that are objective, real-time, and comparable anywhere.</p>
+    <div class="closing-three">
+      <div class="ct-pill">
+        <div class="pill-icon">CT</div>
+        <div>
+          <div class="pill-text">Cycle Time</div>
+          <div class="pill-sub">How long one item takes</div>
+        </div>
+      </div>
+      <div class="ct-pill">
+        <div class="pill-icon">TP</div>
+        <div>
+          <div class="pill-text">Throughput</div>
+          <div class="pill-sub">How much gets done per week</div>
+        </div>
+      </div>
+      <div class="ct-pill">
+        <div class="pill-icon">WIP</div>
+        <div>
+          <div class="pill-text">Aging WIP</div>
+          <div class="pill-sub">Where work is stuck today</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</deck-stage>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "palette": "vivid"
+}/*EDITMODE-END*/;
+
+const PALETTES = {
+  vivid: {
+    "--bg-dark":      "#3a0a68",
+    "--bg-mid":       "#4e1280",
+    "--bg-light":     "#f8f8f8",
+    "--bg-card":      "#ffffff",
+    "--text-dark":    "#f5f0ff",
+    "--text-muted":   "#c9aded",
+    "--text-body":    "#1a1a1a",
+    "--amber":        "#e91e8c",
+    "--amber-dim":    "#b5156c",
+    "--teal":         "#7cb342",
+    "--ghost-stroke": "#ffffff",
+    _cardBg:          "#2e0857",
+    _cardBorder:      "#5a1a90",
+  },
+  dark: {
+    "--bg-dark":      "#111318",
+    "--bg-mid":       "#1c2030",
+    "--bg-light":     "#f7f6f2",
+    "--bg-card":      "#ffffff",
+    "--text-dark":    "#edecea",
+    "--text-muted":   "#8b8fa8",
+    "--text-body":    "#2a2d3a",
+    "--amber":        "oklch(68% 0.16 48)",
+    "--amber-dim":    "oklch(68% 0.08 48)",
+    "--teal":         "oklch(68% 0.16 192)",
+    "--ghost-stroke": "#2e3248",
+    _cardBg:          "#181b28",
+    _cardBorder:      "#2a2d3e",
+  },
+  light: {
+    "--bg-dark":      "#e8e4dc",
+    "--bg-mid":       "#d6d1c8",
+    "--bg-light":     "#f7f6f2",
+    "--bg-card":      "#ffffff",
+    "--text-dark":    "#1a1c26",
+    "--text-muted":   "#5a5e72",
+    "--text-body":    "#2a2d3a",
+    "--amber":        "oklch(68% 0.16 48)",
+    "--amber-dim":    "oklch(68% 0.08 48)",
+    "--teal":         "oklch(68% 0.16 192)",
+    "--ghost-stroke": "#b0a898",
+    _cardBg:          "#dad5cc",
+    _cardBorder:      "#c8c3ba",
+  },
+  slate: {
+    "--bg-dark":      "#1e2a3a",
+    "--bg-mid":       "#26374f",
+    "--bg-light":     "#eef2f6",
+    "--bg-card":      "#ffffff",
+    "--text-dark":    "#e8edf4",
+    "--text-muted":   "#7a91aa",
+    "--text-body":    "#1e2a3a",
+    "--amber":        "oklch(68% 0.16 48)",
+    "--amber-dim":    "oklch(68% 0.08 48)",
+    "--teal":         "oklch(68% 0.16 192)",
+    "--ghost-stroke": "#2d4060",
+    _cardBg:          "#1a2638",
+    _cardBorder:      "#2d4060",
+  },
+};
+
+function applyPalette(name) {
+  const p = PALETTES[name] || PALETTES.vivid;
+  const root = document.documentElement;
+  Object.entries(p).forEach(([k, v]) => { if (k.startsWith('--')) root.style.setProperty(k, v); });
+  const cardBg     = p._cardBg;
+  const cardBorder = p._cardBorder;
+  document.querySelectorAll('.sprint-chart, .breakdown-card').forEach(el => {
+    el.style.background   = cardBg;
+    el.style.borderColor  = cardBorder;
+  });
+}
+
+function MetricsTweaks() {
+  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  React.useEffect(() => { applyPalette(tweaks.palette); }, [tweaks.palette]);
+
+  return (
+    <TweaksPanel>
+      <TweakSection label="Colour Palette">
+        <TweakRadio
+          label="Scheme"
+          value={tweaks.palette}
+          options={[
+            { value: "vivid", label: "Vivid" },
+            { value: "dark",  label: "Dark" },
+            { value: "light", label: "Light" },
+            { value: "slate", label: "Slate" },
+          ]}
+          onChange={v => setTweak("palette", v)}
+        />
+      </TweakSection>
+    </TweaksPanel>
+  );
+}
+
+const tweakRoot = document.createElement("div");
+document.body.appendChild(tweakRoot);
+ReactDOM.createRoot(tweakRoot).render(<MetricsTweaks />);
+
+// apply on load — always read from TWEAK_DEFAULTS (host rewrites this block on save)
+applyPalette(TWEAK_DEFAULTS.palette);
+
+</script>
+
+</body>
+</html>
